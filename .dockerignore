@@ -1,0 +1,9 @@
+# Keep the Docker build context small when building the Antithesis SUT image
+# (antithesis/Dockerfile uses the repo root as its context).
+.git
+**/*.o
+**/*.a
+sqlite3.c
+sqlite3.h
+bld/
+**/.jj

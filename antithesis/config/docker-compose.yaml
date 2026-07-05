@@ -1,0 +1,58 @@
+name: sqlite-antithesis
+
+services:
+  sqlite-init:
+    container_name: sqlite-init
+    hostname: sqlite-init
+    platform: linux/amd64
+    init: true
+    build:
+      context: ../.. # repository root
+      dockerfile: antithesis/Dockerfile
+    image: sqlite-antithesis:latest
+    environment:
+      NO_COLOR: "1"
+    volumes:
+      - dbdata:/data
+    command: ["init", "/data/test.db"]
+
+  sqlite-a:
+    container_name: sqlite-a
+    hostname: sqlite-a
+    platform: linux/amd64
+    init: true
+    build:
+      context: ../..
+      dockerfile: antithesis/Dockerfile
+    image: sqlite-antithesis:latest
+    depends_on:
+      sqlite-init:
+        condition: service_completed_successfully
+    environment:
+      NO_COLOR: "1"
+      DB_PATH: /data/test.db
+      WRITER_ID: "0"
+    volumes:
+      - dbdata:/data
+
+  sqlite-b:
+    container_name: sqlite-b
+    hostname: sqlite-b
+    platform: linux/amd64
+    init: true
+    build:
+      context: ../..
+      dockerfile: antithesis/Dockerfile
+    image: sqlite-antithesis:latest
+    depends_on:
+      sqlite-init:
+        condition: service_completed_successfully
+    environment:
+      NO_COLOR: "1"
+      DB_PATH: /data/test.db
+      WRITER_ID: "1"
+    volumes:
+      - dbdata:/data
+
+volumes:
+  dbdata:
