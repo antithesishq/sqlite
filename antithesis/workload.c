@@ -168,6 +168,11 @@ int main(int argc, char **argv) {
   int ok;
   unsigned long iter = 0;
 
+  /* Declare the full assertion catalog up front — from both this workload and
+  ** the in-source WAL hooks (both are in this binary) — so Antithesis can fail
+  ** an assertion even if its call-site is never reached this run. */
+  antithesis_init();
+
   /* Bootstrap property: a simple, guaranteed-to-run path proving the SDK works. */
   ANT_REACH("workload: process started");
   antithesis_load_libvoidstar();

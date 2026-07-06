@@ -89,6 +89,37 @@ void ant_emit(const char *assert_type, int must_hit, const char *message,
   pthread_mutex_unlock(&g_lock);
 }
 
+/*
+** Startup catalog walk. The linker synthesizes __start_/__stop_ bracket
+** symbols for the C-identifier-named "ant_catalog" section (GNU ld and lld,
+** ELF); each ANT__ASSERT() call-site contributes one descriptor pointer. We
+** declare every assertion (hit=0) exactly once so Antithesis knows the full
+** set up front — including assertions whose call-sites are never reached.
+**
+** The bracket symbols are weak so linking still succeeds if no assertion is
+** present in the binary (the section is then absent and both resolve to NULL).
+*/
+extern const struct ant_assertion *__start_ant_catalog[] __attribute__((weak));
+extern const struct ant_assertion *__stop_ant_catalog[] __attribute__((weak));
+
+void antithesis_init(void) {
+  static int g_inited = 0;
+  const struct ant_assertion **p;
+
+  pthread_mutex_lock(&g_lock);
+  if (g_inited) { pthread_mutex_unlock(&g_lock); return; }
+  g_inited = 1;
+  pthread_mutex_unlock(&g_lock);
+
+  /* Emit outside the lock: ant_emit() takes g_lock itself. */
+  if (!__start_ant_catalog) return;   /* no assertions linked in */
+  for (p = __start_ant_catalog; p < __stop_ant_catalog; p++) {
+    const struct ant_assertion *a = *p;
+    ant_emit(a->assert_type, a->must_hit, a->message, 0, 0,
+             a->file, a->func, a->line);
+  }
+}
+
 void ant_setup_complete(void) {
   FILE *fp;
   pthread_mutex_lock(&g_lock);
