@@ -263,16 +263,7 @@
 ** an ordinary SQLite build is completely unaffected.
 */
 #ifdef SQLITE_ENABLE_ANTITHESIS
-extern void ant_emit(const char *zType, int mustHit, const char *zMsg,
-                     int hit, int cond, const char *zFile,
-                     const char *zFunc, int line);
-# define ANT_REACH(zMsg) do {                                                  \
-    static int antDecl = 0, antHit = 0;                                        \
-    if( antDecl==0 ){ antDecl = 1;                                             \
-      ant_emit("reachability",1,(zMsg),0,0,__FILE__,__func__,__LINE__); }      \
-    if( antHit==0 ){ antHit = 1;                                               \
-      ant_emit("reachability",1,(zMsg),1,1,__FILE__,__func__,__LINE__); }      \
-  }while(0)
+# include "antithesis_fallback.h"   /* provides ANT_REACH + the shared SDK */
 #else
 # define ANT_REACH(zMsg)
 #endif
